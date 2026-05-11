@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Docker Básico — Tutorial Completo</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=Barlow+Condensed:wght@300;400;500;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:          #060c14;
+  --bg2:         #080f1a;
+  --hull:        #0b1520;
+  --deck:        #0e1d2e;
+  --deck2:       #112436;
+  --stripe:      #0a1828;
+
+  --cyan:        #00d4ff;
+  --cyan-dim:    #004d5e;
+  --cyan-glow:   rgba(0,212,255,0.08);
+  --cyan-mid:    #00a8cc;
+
+  --steel:       #1a6b8a;
+  --rust:        #e8611a;
+  --rust-dim:    #5c2710;
+  --rust-glow:   rgba(232,97,26,0.08);
+
+  --lime:        #a3e635;
+  --lime-dim:    #3d5614;
+  --lime-glow:   rgba(163,230,53,0.07);
+
+  --amber:       #fbbf24;
+  --amber-dim:   #6b4e0f;
+  --amber-glow:  rgba(251,191,36,0.08);
+
+  --red:         #ff4444;
+  --red-dim:     #5c1a1a;
+
+  --text:        #8fb5cc;
+  --text2:       #b8d4e8;
+  --muted:       #2d5a72;
+  --white:       #e8f4ff;
+  --border:      #0f2a3d;
+  --border2:     #143450;
+
+  --r: 3px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* ── HAZARD STRIPE TOP ── */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--cyan)   0px, var(--cyan)   20px,
+    var(--bg)     20px, var(--bg)    24px
+  );
+  z-index: 9999;
+}
+
+/* ── STEEL PLATE TEXTURE ── */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(0deg,   transparent, transparent 39px, rgba(0,212,255,0.025) 39px, rgba(0,212,255,0.025) 40px),
+    repeating-linear-gradient(90deg,  transparent, transparent 59px, rgba(0,212,255,0.015) 59px, rgba(0,212,255,0.015) 60px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 24px 100px;
+}
+
+/* ════════════════════════════
+   HERO
+════════════════════════════ */
+.hero {
+  padding: 72px 0 56px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 900px 400px at 50% 100%, rgba(0,212,255,0.04) 0%, transparent 70%),
+    radial-gradient(circle 300px at 80% 20%, rgba(232,97,26,0.05) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* Container illustration */
+.container-art {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin-bottom: 32px;
+  animation: slideUp .6s ease both;
+}
+.cont-box {
+  height: 36px;
+  border-radius: 2px;
+  border: 1px solid;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 1px;
+  font-weight: 600;
+  position: relative;
+  overflow: hidden;
+}
+.cont-box::before {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  left: 30%;
+  width: 1px;
+  background: currentColor;
+  opacity: .15;
+}
+.cont-box::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  right: 30%;
+  width: 1px;
+  background: currentColor;
+  opacity: .15;
+}
+.cb1 { width: 80px;  background: rgba(0,212,255,.07);   color: var(--cyan);   border-color: var(--cyan-dim); }
+.cb2 { width: 64px;  background: rgba(232,97,26,.07);   color: var(--rust);   border-color: var(--rust-dim); }
+.cb3 { width: 96px;  background: rgba(163,230,53,.06);  color: var(--lime);   border-color: var(--lime-dim); }
+.cb4 { width: 56px;  background: rgba(251,191,36,.07);  color: var(--amber);  border-color: var(--amber-dim); }
+.cb5 { width: 80px;  background: rgba(0,212,255,.05);   color: var(--cyan);   border-color: var(--cyan-dim); }
+
+.hero-eyebrow {
+  text-align: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: var(--cyan);
+  margin-bottom: 16px;
+  animation: slideUp .5s .05s ease both;
+}
+
+.hero h1 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(3.5rem, 10vw, 7rem);
+  font-weight: 900;
+  letter-spacing: -1px;
+  line-height: .95;
+  color: var(--white);
+  text-align: center;
+  text-transform: uppercase;
+  animation: slideUp .6s .1s ease both;
+}
+
+.hero h1 .word-docker {
+  display: block;
+  color: var(--cyan);
+  text-shadow: 0 0 40px rgba(0,212,255,.25), 0 0 80px rgba(0,212,255,.1);
+}
+
+.hero h1 .word-sub {
+  display: block;
+  font-size: 38%;
+  letter-spacing: 8px;
+  color: var(--muted);
+  margin-top: 8px;
+  font-weight: 500;
+}
+
+.hero-meta {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+  animation: slideUp .6s .2s ease both;
+}
+
+.meta-pill {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  padding: 5px 14px;
+  border-radius: 1px;
+  border: 1px solid;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mp-c { color: var(--cyan);   border-color: var(--cyan-dim);   background: var(--cyan-glow); }
+.mp-r { color: var(--rust);   border-color: var(--rust-dim);   background: var(--rust-glow); }
+.mp-l { color: var(--lime);   border-color: var(--lime-dim);   background: var(--lime-glow); }
+.mp-a { color: var(--amber);  border-color: var(--amber-dim);  background: var(--amber-glow); }
+
+/* ════════════════════════════
+   CONCEPT DIAGRAM
+════════════════════════════ */
+.concept-diagram {
+  margin: 48px 0 0;
+  background: var(--hull);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  padding: 28px 32px;
+  position: relative;
+  overflow: hidden;
+  animation: slideUp .7s .3s ease both;
+}
+.concept-diagram::before {
+  content: 'ARCHITECTURE';
+  position: absolute;
+  top: 12px; right: 16px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px; letter-spacing: 3px;
+  color: var(--muted);
+}
+
+.arch-layers {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.arch-row {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.arch-label {
+  width: 100px;
+  flex-shrink: 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  text-transform: uppercase;
+}
+
+.arch-content {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+}
+
+.arch-box {
+  flex: 1;
+  padding: 9px 14px;
+  border-radius: 2px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .75rem;
+  font-weight: 500;
+  text-align: center;
+  border: 1px solid;
+  white-space: nowrap;
+}
+
+.ab-cyan   { background: rgba(0,212,255,.07);  color: var(--cyan);  border-color: var(--cyan-dim); }
+.ab-rust   { background: rgba(232,97,26,.07);  color: var(--rust);  border-color: var(--rust-dim); }
+.ab-lime   { background: rgba(163,230,53,.06); color: var(--lime);  border-color: var(--lime-dim); }
+.ab-amber  { background: rgba(251,191,36,.07); color: var(--amber); border-color: var(--amber-dim); }
+.ab-steel  { background: rgba(26,107,138,.15); color: #60b8d4;      border-color: #1a5570; }
+.ab-muted  { background: rgba(13,42,61,.5);    color: var(--muted); border-color: var(--border2); font-size: .7rem; }
+
+.arch-arrow {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--muted);
+  font-size: .65rem;
+  padding: 2px 0;
+  letter-spacing: 1px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+/* ════════════════════════════
+   SECTION HEADERS
+════════════════════════════ */
+.sec {
+  margin-top: 64px;
+}
+
+.sec-head {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 24px;
+}
+
+.sec-num-band {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 2px 0 0 2px;
+  flex-shrink: 0;
+}
+
+.sec-title-band {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 6px 18px;
+  flex: 1;
+  border-radius: 0 2px 2px 0;
+  color: var(--white);
+}
+
+/* Color variants */
+.band-cyan  .sec-num-band { background: var(--cyan);   color: var(--bg); }
+.band-cyan  .sec-title-band { background: rgba(0,212,255,.07); border: 1px solid var(--cyan-dim); border-left: none; }
+.band-rust  .sec-num-band { background: var(--rust);   color: var(--white); }
+.band-rust  .sec-title-band { background: rgba(232,97,26,.07);  border: 1px solid var(--rust-dim);  border-left: none; }
+.band-lime  .sec-num-band { background: var(--lime);   color: var(--bg); }
+.band-lime  .sec-title-band { background: rgba(163,230,53,.06); border: 1px solid var(--lime-dim);  border-left: none; }
+.band-amber .sec-num-band { background: var(--amber);  color: var(--bg); }
+.band-amber .sec-title-band { background: rgba(251,191,36,.07); border: 1px solid var(--amber-dim); border-left: none; }
+.band-steel .sec-num-band { background: #1a6b8a; color: var(--white); }
+.band-steel .sec-title-band { background: rgba(26,107,138,.1); border: 1px solid #1a5570; border-left: none; }
+.band-red   .sec-num-band { background: var(--red); color: var(--white); }
+.band-red   .sec-title-band { background: rgba(255,68,68,.06); border: 1px solid var(--red-dim); border-left: none; }
+
+/* ════════════════════════════
+   CARDS
+════════════════════════════ */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px,1fr)); gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px,1fr)); gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px,1fr)); gap: 10px; }
+
+.card {
+  background: var(--hull);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 20px 22px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .2s, transform .2s, box-shadow .2s;
+}
+.card:hover { transform: translateY(-2px); }
+
+.card-stripe {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+
+/* Rivet corner decorations */
+.card::before, .card::after {
+  content: '●';
+  position: absolute;
+  font-size: 5px;
+  color: var(--border2);
+  line-height: 1;
+}
+.card::before { top: 7px; right: 8px; }
+.card::after  { bottom: 7px; left: 8px; }
+
+.card-icon { font-size: 1.6rem; margin-bottom: 10px; display: block; }
+.card-title { font-family: 'Barlow Condensed', sans-serif; font-size: 1.05rem; font-weight: 700; letter-spacing: .5px; color: var(--white); text-transform: uppercase; margin-bottom: 7px; }
+.card-body { font-size: .82rem; line-height: 1.7; color: var(--text); }
+
+.c-cyan  { border-color: var(--border); }
+.c-cyan:hover  { border-color: var(--cyan-dim);  box-shadow: 0 4px 24px rgba(0,212,255,.06); }
+.c-cyan  .card-stripe { background: linear-gradient(90deg, var(--cyan), transparent); }
+
+.c-rust  { border-color: var(--border); }
+.c-rust:hover  { border-color: var(--rust-dim);  box-shadow: 0 4px 24px rgba(232,97,26,.07); }
+.c-rust  .card-stripe { background: linear-gradient(90deg, var(--rust), transparent); }
+
+.c-lime  { border-color: var(--border); }
+.c-lime:hover  { border-color: var(--lime-dim);  box-shadow: 0 4px 24px rgba(163,230,53,.06); }
+.c-lime  .card-stripe { background: linear-gradient(90deg, var(--lime), transparent); }
+
+.c-amber { border-color: var(--border); }
+.c-amber:hover { border-color: var(--amber-dim); box-shadow: 0 4px 24px rgba(251,191,36,.06); }
+.c-amber .card-stripe { background: linear-gradient(90deg, var(--amber), transparent); }
+
+.c-steel { border-color: var(--border); }
+.c-steel:hover { border-color: #1a5570; box-shadow: 0 4px 24px rgba(26,107,138,.08); }
+.c-steel .card-stripe { background: linear-gradient(90deg, #1a6b8a, transparent); }
+
+/* ════════════════════════════
+   CODE BLOCKS
+════════════════════════════ */
+pre, code { font-family: 'IBM Plex Mono', monospace; }
+
+.snippet {
+  margin-top: 12px;
+  background: #020810;
+  border: 1px solid var(--border2);
+  border-left: 3px solid;
+  border-radius: 2px;
+  padding: 13px 16px;
+  font-size: .73rem;
+  line-height: 1.9;
+  overflow-x: auto;
+}
+
+.sn-c { border-left-color: var(--cyan-dim); }
+.sn-r { border-left-color: var(--rust-dim); }
+.sn-l { border-left-color: var(--lime-dim); }
+.sn-a { border-left-color: var(--amber-dim); }
+.sn-s { border-left-color: #1a5570; }
+
+/* Syntax tokens */
+.cm  { color: #2d5a72; font-style: italic; }
+.cmd { color: var(--cyan); }
+.flg { color: var(--amber); }
+.arg { color: #a8d8e8; }
+.str { color: var(--lime); }
+.num { color: var(--rust); }
+.kw  { color: #c792ea; }
+.sec-tok { color: var(--muted); }
+
+/* ════════════════════════════
+   WIDE CONTENT CARDS
+════════════════════════════ */
+.wide {
+  background: var(--hull);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 22px 26px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.wide::before, .wide::after { display: none; }
+
+.wide-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.wide-icon  { font-size: 1.3rem; flex-shrink: 0; }
+.wide-title { font-family: 'Barlow Condensed', sans-serif; font-size: 1.05rem; font-weight: 700; letter-spacing: .5px; color: var(--white); text-transform: uppercase; }
+.wide-sub   { font-size: .75rem; color: var(--muted); margin-top: 2px; }
+
+/* ════════════════════════════
+   TABLES
+════════════════════════════ */
+.tbl { width: 100%; border-collapse: collapse; font-size: .8rem; margin-top: 10px; }
+.tbl th {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px; letter-spacing: 2px;
+  color: var(--muted); text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border2);
+  text-transform: uppercase;
+}
+.tbl td { padding: 9px 12px; border-bottom: 1px solid rgba(15,42,61,.6); color: var(--text2); }
+.tbl tr:last-child td { border: none; }
+.tbl tr:hover td { background: rgba(0,212,255,.02); }
+
+/* ════════════════════════════
+   BADGES
+════════════════════════════ */
+.badge {
+  display: inline-block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; font-weight: 500;
+  padding: 2px 8px; border-radius: 2px; border: 1px solid;
+}
+.bv-c { background: var(--cyan-glow);  color: var(--cyan);  border-color: var(--cyan-dim); }
+.bv-r { background: var(--rust-glow);  color: var(--rust);  border-color: var(--rust-dim); }
+.bv-l { background: var(--lime-glow);  color: var(--lime);  border-color: var(--lime-dim); }
+.bv-a { background: var(--amber-glow); color: var(--amber); border-color: var(--amber-dim); }
+.bv-s { background: rgba(26,107,138,.1); color: #60b8d4;    border-color: #1a5570; }
+
+/* ════════════════════════════
+   TIPS / ALERTS
+════════════════════════════ */
+.tip {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 10px 14px; border-radius: 2px;
+  font-size: .78rem; line-height: 1.6;
+  margin-top: 12px;
+}
+.tip-icon { flex-shrink: 0; font-size: .95rem; line-height: 1.5; }
+.tip-c { background: var(--cyan-glow);  border: 1px solid rgba(0,212,255,.15);  color: var(--cyan); }
+.tip-r { background: var(--rust-glow);  border: 1px solid rgba(232,97,26,.2);   color: var(--rust); }
+.tip-l { background: var(--lime-glow);  border: 1px solid rgba(163,230,53,.15); color: var(--lime); }
+.tip-a { background: var(--amber-glow); border: 1px solid rgba(251,191,36,.2);  color: var(--amber); }
+
+/* ════════════════════════════
+   FLOW STRIP
+════════════════════════════ */
+.flow { display: flex; align-items: center; gap: 0; flex-wrap: wrap; margin-top: 14px; }
+.flow-step {
+  background: var(--deck2);
+  border: 1px solid var(--border2);
+  border-radius: 2px;
+  padding: 7px 14px;
+  font-size: .75rem;
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--text2);
+  white-space: nowrap;
+}
+.flow-arr { padding: 0 8px; color: var(--muted); font-size: .7rem; flex-shrink: 0; }
+
+/* ════════════════════════════
+   DIVIDER
+════════════════════════════ */
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border2), transparent);
+  margin: 56px 0;
+  position: relative;
+}
+.divider::after {
+  content: '◆';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 8px;
+  padding: 0 8px;
+}
+
+/* ════════════════════════════
+   DOCKERFILE SPECIAL
+════════════════════════════ */
+.dockerfile {
+  background: #020810;
+  border: 1px solid var(--cyan-dim);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 14px;
+}
+.df-bar {
+  background: #041020;
+  border-bottom: 1px solid var(--cyan-dim);
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--cyan);
+  letter-spacing: 1px;
+}
+.df-dot { width: 8px; height: 8px; border-radius: 50%; }
+.df-d1 { background: var(--red); }
+.df-d2 { background: var(--amber); }
+.df-d3 { background: var(--lime); }
+.df-body {
+  padding: 16px 18px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .74rem;
+  line-height: 2;
+  overflow-x: auto;
+}
+.dk { color: var(--cyan);  font-weight: 600; }   /* instruction keyword */
+.da { color: #a8d8e8; }                            /* argument */
+.ds { color: var(--lime); }                        /* string */
+.dc { color: #2d5a72; font-style: italic; }        /* comment */
+.dr { color: var(--rust); }                        /* run command */
+.dp { color: var(--amber); }                       /* path */
+
+/* ════════════════════════════
+   COMPOSE FILE
+════════════════════════════ */
+.yaml-file {
+  background: #020810;
+  border: 1px solid var(--amber-dim);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 14px;
+}
+.yf-bar {
+  background: #041020;
+  border-bottom: 1px solid var(--amber-dim);
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--amber);
+  letter-spacing: 1px;
+}
+.yf-body {
+  padding: 16px 18px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .73rem;
+  line-height: 1.95;
+  overflow-x: auto;
+}
+.yk  { color: var(--cyan); }
+.yv  { color: var(--lime); }
+.yn  { color: var(--rust); }
+.yc  { color: #2d5a72; font-style: italic; }
+.yi  { color: var(--amber); }
+.yp  { color: #a8d8e8; }
+
+/* ════════════════════════════
+   CHECKLIST
+════════════════════════════ */
+.checklist { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.check-item { display: flex; align-items: flex-start; gap: 10px; font-size: .82rem; }
+.check-box {
+  width: 20px; height: 20px; flex-shrink: 0;
+  border-radius: 2px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .7rem; font-weight: 600; margin-top: 1px;
+}
+.ck-on  { background: rgba(163,230,53,.12); border: 1px solid var(--lime-dim); color: var(--lime); }
+.ck-warn { background: rgba(251,191,36,.1); border: 1px solid var(--amber-dim); color: var(--amber); }
+.ck-off { background: rgba(255,68,68,.08); border: 1px solid var(--red-dim); color: var(--red); }
+
+/* ════════════════════════════
+   COMMAND REFERENCE TABLE
+════════════════════════════ */
+.cmd-ref {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .78rem;
+  margin-top: 10px;
+}
+.cmd-ref th {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px; letter-spacing: 2px;
+  color: var(--muted); text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border2);
+  text-transform: uppercase;
+}
+.cmd-ref td {
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(15,42,61,.5);
+  vertical-align: top;
+}
+.cmd-ref tr:last-child td { border: none; }
+.cmd-ref tr:hover td { background: rgba(0,212,255,.02); }
+.cmd-cell {
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--cyan);
+  white-space: nowrap;
+}
+.desc-cell { color: var(--text); }
+.note-cell { color: var(--muted); font-size: .72rem; }
+
+/* ════════════════════════════
+   ROADMAP FINAL
+════════════════════════════ */
+.roadmap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+.rm-node {
+  background: var(--hull);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px;
+  text-align: center;
+  position: relative;
+  transition: border-color .2s;
+}
+.rm-node:hover { border-color: var(--border2); }
+.rm-node::before, .rm-node::after { display: none; }
+.rm-level {
+  position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
+  font-family: 'IBM Plex Mono', monospace; font-size: 9px;
+  letter-spacing: 1px; padding: 1px 8px; border-radius: 1px;
+  background: var(--bg); border: 1px solid; white-space: nowrap;
+}
+.lvl-a { color: var(--cyan);  border-color: var(--cyan-dim); }
+.lvl-b { color: var(--amber); border-color: var(--amber-dim); }
+.lvl-c { color: var(--lime);  border-color: var(--lime-dim); }
+.rm-icon  { font-size: 1.5rem; margin-bottom: 8px; display: block; margin-top: 4px; }
+.rm-label { font-family: 'Barlow Condensed', sans-serif; font-size: .9rem; font-weight: 700; color: var(--white); text-transform: uppercase; letter-spacing: .5px; }
+.rm-sub   { font-size: .7rem; color: var(--muted); margin-top: 3px; }
+
+/* ════════════════════════════
+   FOOTER
+════════════════════════════ */
+.footer {
+  text-align: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; letter-spacing: 1.5px;
+  color: var(--muted);
+  padding-top: 48px;
+  border-top: 1px solid var(--border2);
+}
+
+/* ════════════════════════════
+   ANIMATIONS
+════════════════════════════ */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade { animation: slideUp .6s ease both; }
+.d1 { animation-delay: .05s; } .d2 { animation-delay: .1s; }
+.d3 { animation-delay: .15s; } .d4 { animation-delay: .2s; }
+.d5 { animation-delay: .25s; } .d6 { animation-delay: .3s; }
+
+@media (max-width: 640px) {
+  .hero h1 { letter-spacing: 0; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .arch-label { display: none; }
+  .roadmap-grid { grid-template-columns: repeat(2, 1fr); }
+  .cmd-ref .note-cell { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ══════════════════════════════════
+     HERO
+══════════════════════════════════ -->
+<header class="hero">
+  <div class="hero-bg"></div>
+  <div class="container-art">
+    <div class="cont-box cb1">APP</div>
+    <div class="cont-box cb2">DB</div>
+    <div class="cont-box cb3">CACHE</div>
+    <div class="cont-box cb4">API</div>
+    <div class="cont-box cb5">PROXY</div>
+  </div>
+  <div class="hero-eyebrow">// TUTORIAL COMPLETO · NIVEL BÁSICO</div>
+  <h1>
+    <span class="word-docker">Docker</span>
+    <span class="word-sub">Contenedores desde cero</span>
+  </h1>
+  <div class="hero-meta">
+    <span class="meta-pill mp-c">🐳 Docker CE</span>
+    <span class="meta-pill mp-r">📦 Images &amp; Containers</span>
+    <span class="meta-pill mp-l">🔧 Dockerfile</span>
+    <span class="meta-pill mp-a">🚢 Docker Compose</span>
+  </div>
+</header>
+
+<!-- Diagrama de arquitectura conceptual -->
+<div class="concept-diagram fade d1">
+  <div style="font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;letter-spacing:1px;color:var(--white);text-transform:uppercase;margin-bottom:18px;">¿Qué es Docker? — Vista general</div>
+  <div class="arch-layers">
+    <div class="arch-row">
+      <div class="arch-label">APPS</div>
+      <div class="arch-content">
+        <div class="arch-box ab-cyan">Contenedor A<br><span style="font-size:.65rem;color:var(--muted)">Node.js app</span></div>
+        <div class="arch-box ab-rust">Contenedor B<br><span style="font-size:.65rem;color:var(--muted)">Python API</span></div>
+        <div class="arch-box ab-lime">Contenedor C<br><span style="font-size:.65rem;color:var(--muted)">PostgreSQL</span></div>
+        <div class="arch-box ab-amber">Contenedor D<br><span style="font-size:.65rem;color:var(--muted)">Redis cache</span></div>
+      </div>
+    </div>
+    <div class="arch-arrow">↑ aislados entre sí · comparten recursos del kernel ↑</div>
+    <div class="arch-row">
+      <div class="arch-label">RUNTIME</div>
+      <div class="arch-content">
+        <div class="arch-box ab-steel" style="text-align:center">Docker Engine (containerd + runc)</div>
+      </div>
+    </div>
+    <div class="arch-arrow">↑ abstrae el sistema operativo ↑</div>
+    <div class="arch-row">
+      <div class="arch-label">HOST OS</div>
+      <div class="arch-content">
+        <div class="arch-box ab-muted">Linux Kernel (o WSL2 en Windows / HyperKit en macOS)</div>
+      </div>
+    </div>
+    <div class="arch-arrow">↑ hardware físico o virtual ↑</div>
+    <div class="arch-row">
+      <div class="arch-label">HARDWARE</div>
+      <div class="arch-content">
+        <div class="arch-box ab-muted">CPU · RAM · Disco · Red</div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:18px;display:flex;gap:20px;flex-wrap:wrap;">
+    <div style="font-size:.78rem;color:var(--text);line-height:1.7;">
+      <span style="color:var(--cyan);font-weight:600;">Docker ≠ VM.</span> Una máquina virtual virtualiza <em>hardware completo</em>; Docker virtualiza solo el <em>espacio de usuario</em>, compartiendo el kernel del host. Resultado: inicio en milisegundos, imágenes de MBs (no GBs).
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════
+     01 · INSTALACIÓN
+══════════════════════════════════ -->
+<section class="sec">
+  <div class="sec-head band-cyan fade d1">
+    <div class="sec-num-band">01</div>
+    <div class="sec-title-band">Instalación</div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card c-cyan fade d1">
+      <div class="card-stripe"></div>
+      <span class="card-icon">🐧</span>
+      <div class="card-title">Linux (Ubuntu/Debian)</div>
+      <pre class="snippet sn-c">
+<span class="cm"># Quitar versiones viejas</span>
+<span class="cmd">sudo apt remove</span> docker docker-engine
+
+<span class="cm"># Instalar dependencias</span>
+<span class="cmd">sudo apt update</span>
+<span class="cmd">sudo apt install</span> <span class="arg">ca-certificates curl</span>
+
+<span class="cm"># Agregar repo oficial Docker</span>
+<span class="cmd">curl -fsSL</span> https://get.docker.com <span class="arg">| sudo sh</span>
+
+<span class="cm"># Agregar usuario al grupo</span>
+<span class="cmd">sudo usermod</span> <span class="flg">-aG</span> docker <span class="arg">$USER</span>
+<span class="cmd">newgrp</span> docker</pre>
+    </div>
+
+    <div class="card c-rust fade d2">
+      <div class="card-stripe"></div>
+      <span class="card-icon">🪟</span>
+      <div class="card-title">Windows 10/11</div>
+      <div class="card-body">
+        Descarga <strong style="color:var(--rust)">Docker Desktop</strong> desde <code style="color:var(--cyan)">docker.com/products/docker-desktop</code>.<br><br>
+        Requiere WSL 2 habilitado:
+      </div>
+      <pre class="snippet sn-r">
+<span class="cm"># En PowerShell como admin</span>
+<span class="cmd">wsl</span> <span class="flg">--install</span>
+<span class="cmd">wsl</span> <span class="flg">--set-default-version</span> <span class="num">2</span>
+
+<span class="cm"># Verificar instalación</span>
+<span class="cmd">docker</span> <span class="flg">--version</span>
+<span class="cmd">docker</span> info</pre>
+    </div>
+
+    <div class="card c-lime fade d3">
+      <div class="card-stripe"></div>
+      <span class="card-icon">🍎</span>
+      <div class="card-title">macOS</div>
+      <div class="card-body">Docker Desktop para Mac (Intel y Apple Silicon). También disponible vía Homebrew:</div>
+      <pre class="snippet sn-l">
+<span class="cm"># Con Homebrew</span>
+<span class="cmd">brew install</span> <span class="flg">--cask</span> docker
+
+<span class="cm"># O descarga el .dmg desde</span>
+<span class="cm"># docker.com/products/docker-desktop</span>
+
+<span class="cm"># Verificar</span>
+<span class="cmd">docker</span> <span class="flg">--version</span>
+<span class="cmd">docker</span> run hello-world</pre>
+    </div>
+  </div>
+
+  <div class="wide fade d4" style="margin-top:14px;">
+    <div class="wide-head">
+      <span class="wide-icon">✅</span>
+      <div><div class="wide-title">Verificar instalación correcta</div></div>
+    </div>
+    <pre class="snippet sn-c" style="margin-top:0">
+<span class="cmd">docker</span> <span class="flg">--version</span>          <span class="cm"># Docker version 27.x.x</span>
+<span class="cmd">docker</span> info              <span class="cm"># info del daemon: contenedores, imágenes, storage driver</span>
+<span class="cmd">docker</span> run hello-world   <span class="cm"># descarga imagen de prueba y ejecuta un contenedor</span>
+<span class="cmd">docker</span> compose version   <span class="cm"># Docker Compose v2.x.x (incluido en Docker Desktop)</span></pre>
+    <div class="tip tip-c" style="margin-top:10px;">
+      <span class="tip-icon">ℹ</span>
+      <span>Si usas Linux y necesitas <code>sudo</code> para cada comando, asegúrate de haber ejecutado <code>sudo usermod -aG docker $USER</code> y reiniciado la sesión.</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     02 · CONCEPTOS CLAVE
+══════════════════════════════════ -->
+<section class="sec">
+  <div class="sec-head band-rust fade d1">
+    <div class="sec-num-band">02</div>
+    <div class="sec-title-band">Conceptos clave</div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card c-rust fade d1">
+      <div class="card-stripe"></div>
+      <span class="card-icon">🖼️</span>
+      <div class="card-title">Image (Imagen)</div>
+      <div class="card-body">
+        Plantilla de solo lectura con el sistema de archivos y configuración necesaria para crear contenedores. Como una <strong style="color:var(--rust)">clase</strong> en programación orientada a objetos.<br><br>
+        Las imágenes se almacenan en capas (<em>layers</em>) y se construyen desde un <strong>Dockerfile</strong>.
+      </div>
+      <div class="flow" style="margin-top:10px;">
+        <div class="flow-step" style="border-color:var(--rust-dim);color:var(--rust)">Dockerfile</div>
+        <div class="flow-arr">→</div>
+        <div class="flow-step" style="border-color:var(--rust-dim);color:var(--rust)">build</div>
+        <div class="flow-arr">→</div>
+        <div class="flow-step" style="border-color:var(--rust-dim);color:var(--rust)">Image</div>
+        <div class="flow-arr">→</div>
+        <div class="flow-step" style="border-color:var(--rust-dim);color:var(--rust)">Registry</div>
+      </div>
+    </div>
+
+    <div class="card c-cyan fade d2">
+      <div class="card-stripe"></div>
+      <span class="card-icon">📦</span>
+      <div class="card-title">Container (Contenedor)</div>
+      <div class="card-body">
+        Instancia en ejecución de una imagen. Como un <strong style="color:var(--cyan)">objeto</strong> creado a partir de una clase. Tiene su propio sistema de archivos, procesos, red y puede escribir datos (a diferencia de la imagen, que es read-only).<br><br>
+        Puedes tener <em>N</em> contenedores de la misma imagen corriendo simultáneamente.
+      </div>
+      <div class="flow" style="margin-top:10px;">
+        <div class="flow-step" style="border-color:var(--cyan-dim);color:var(--cyan)">Image</div>
+        <div class="flow-arr">→</div>
+        <div class="flow-step" style="border-color:var(--cyan-dim);color:var(--cyan)">run</div>
+        <div class="flow-arr">→</div>
+        <div class="flow-step" style="border-color:var(--cyan-dim);color:var(--cyan)">Container</div>
+        <div class="flow-arr">→</div>
+        <div class="flow-step" style="border-color:var(--cyan-dim);color:var(--cyan)">running/stopped</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-3" style="margin-top:12px;">
+    <div class="card c-lime fade d3">
+      <div class="card-stripe"></div>
+      <span class="card-icon">🗄️</span>
+      <div class="card-title">Registry</div>
+      <div class="card-body">Repositorio de imágenes. <strong style="color:var(--lime)">Docker Hub</strong> es el oficial y público. También existen GitHub Container Registry, AWS ECR, Google Artifact Registry.</div>
+      <div class="tip tip-l" style="font-size:.75rem;">
+        <span class="tip-icon">📍</span>
+        <span><code>docker.io/biblioteca/imagen:tag</code> — anatomía de una referencia de imagen.</span>
+      </div>
+    </div>
+
+    <div class="card c-amber fade d4">
+      <div class="card-stripe"></div>
+      <span class="card-icon">💾</span>
+      <div class="card-title">Volume (Volumen)</div>
+      <div class="card-body">Almacenamiento persistente gestionado por Docker. Sobrevive al ciclo de vida del contenedor. Es la forma correcta de persistir datos (DB, uploads, logs).</div>
+      <pre class="snippet sn-a" style="font-size:.7rem">
+<span class="cmd">docker volume create</span> <span class="arg">mis-datos</span>
+<span class="cmd">docker run</span> <span class="flg">-v</span> mis-datos:/app/data ...</pre>
+    </div>
+
+    <div class="card c-steel fade d5">
+      <div class="card-stripe"></div>
+      <span class="card-icon">🌐</span>
+      <div class="card-title">Network (Red)</div>
+      <div class="card-body">Red virtual entre contenedores. Por defecto <code style="color:var(--cyan)">bridge</code>. Los contenedores de una misma red se comunican por nombre de servicio, sin exponer puertos al host.</div>
+      <pre class="snippet sn-s" style="font-size:.7rem">
+<span class="cmd">docker network create</span> <span class="arg">mi-red</span>
+<span class="cm"># Tipos: bridge · host · overlay · none</span></pre>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     03 · COMANDOS ESENCIALES
+══════════════════════════════════ -->
+<section class="sec">
+  <div class="sec-head band-lime fade d1">
+    <div class="sec-num-band">03</div>
+    <div class="sec-title-band">Comandos esenciales</div>
+  </div>
+
+  <!-- Imágenes -->
+  <div class="wide c-cyan fade d1">
+    <div class="wide-head">
+      <span class="wide-icon">🖼️</span>
+      <div><div class="wide-title">Gestión de imágenes</div><div class="wide-sub">docker image …</div></div>
+    </div>
+    <table class="cmd-ref">
+      <thead><tr><th>Comando</th><th>Descripción</th><th>Ejemplo</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="cmd-cell">docker pull</td>
+          <td class="desc-cell">Descargar imagen desde un registry</td>
+          <td class="note-cell"><code style="color:var(--lime)">docker pull nginx:alpine</code></td>
+        </tr>
+        <tr>
+          <td class="cmd-cell">docker images</td>
+          <td class="desc-cell">Listar imágenes locales</td>
+          <td class="note-cell"><code style="color:var(--lime)">docker images</code></td>
+        </tr>
+        <tr>
+          <td class="cmd-cell">docker build</td>
+          <td class="desc-cell">Construir imagen desde Dockerfile</td>
+          <td class="note-cell"><code style="color:var(--lime)">docker build -t miapp:1.0 .</code></td>
+        </tr>
+        <tr>
+          <td class="cmd-cell">docker tag</td>
+          <td class="desc-cell">Etiquetar imagen con nuevo nombre</td>
+          <td class="note-cell"><code style="color:var(--lime)">docker tag miapp usuario/miapp:latest</code></td>
+        </tr>
+        <tr>
+          <td class="cmd-cell">docker push</td>
+          <td class="desc-cell">Subir imagen al registry</td>
+          <td class="note-cell"><code style="color:var(--lime)">docker push usuario/miapp:latest</code></td>
+        </tr>
+        <tr>
+          <td class="cmd-cell">docker rmi</td>
+          <td class="desc-cell">Eliminar imagen local</td>
+          <td class="note-cell"><code style="color:var(--lime)">docker rmi nginx:alpine</code></td>
+        </tr>
+        <tr>
+          <td class="cmd-cell">docker history</td>
+          <td class="desc-cell">Ver capas de una imagen</td>
+          <td class="note-cell"><code style="color:var(--lime)">docker history nginx</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Contenedores -->
+  <div class="wide c-rust fade d2" style="margin-top:14px;">
+    <div class="wide-head">
+      <span class="wide-icon">📦</span>
+      <div><div class="wide-title">Gestión de contenedores</div><div class="wide-sub">docker container …</div></div>
+    </div>
+    <table class="cmd-ref">
+      <thead><tr><th>Comando</th><th>Descripción</th><th>Ejemplo</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="cmd-cell">docker run</td>
+          <td class="desc-cell">Crear y arrancar un contenedor</td>
+          <td class="note-cell"><code style="color:var(--rust)">docker run -d -p 80:80 nginx</code></td>
+        </tr>
+        <tr>
+          <td class="cmd-cell">docker ps</td>
+          <td class="desc-cell">Listar contenedores activos</td>
+          <td class="note-cell"><code style="color:var(--rust)">docker ps -a</code> (todos)</td>
+        </tr>
+        <tr>
+          <td class="cmd-cell">docker stop</td>
+          <td class="desc-cell">Detener contenedor (SIGTERM)</td>
+          <td class="note-cell"><code style="color:var(--rust)">docker stop mi-nginx</code></td>
+        </tr>
+        <tr>
+          <td class="cmd-cell">docker start</td>
+          <td class="desc-cell">Reiniciar contenedor detenido</td>
+          <td class="note-cell"><code style="color:var(--rust)">docker start mi-nginx</code></td>
+        </tr>
+        <tr>
+          <td class="cmd-cell">docker rm</td>
+          <td class="desc-cell">Eliminar contenedor (debe estar detenido)</td>
+          <td class="note-cell"><code style="color:var(--rust)">docker rm mi-nginx</code></td>
+        </tr>
+        <tr>
+          <td class="cmd-cell">docker exec</td>
+          <td class="desc-cell">Ejecutar comando en contenedor activo</td>
+          <td class="note-cell"><code style="color:var(--rust)">docker exec -it mi-nginx bash</code></td>
+        </tr>
+        <tr>
+          <td class="cmd-cell">docker logs</td>
+          <td class="desc-cell">Ver salida del contenedor</td>
+          <td class="note-cell"><code style="color:var(--rust)">docker logs -f mi-nginx</code></td>
+        </tr>
+        <tr>
+          <td class="cmd-cell">docker inspect</td>
+          <td class="desc-cell">Info detallada en JSON</td>
+          <td class="note-cell"><code style="color:var(--rust)">docker inspect mi-nginx</code></td>
+        </tr>
+        <tr>
+          <td class="cmd-cell">docker stats</td>
+          <td class="desc-cell">Uso de CPU/RAM en tiempo real</td>
+          <td class="note-cell"><code style="color:var(--rust)">docker stats</code></td>
+        </tr>
+        <tr>
+          <td class="cmd-cell">docker cp</td>
+          <td class="desc-cell">Copiar archivos host↔contenedor</td>
+          <td class="note-cell"><code style="color:var(--rust)">docker cp archivo.txt mi-nginx:/app/</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Flags de docker run -->
+  <div class="wide fade d3" style="margin-top:14px;">
+    <div class="wide-head">
+      <span class="wide-icon">⚙️</span>
+      <div><div class="wide-title">Flags importantes de docker run</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
+      <div style="background:#020810;border:1px solid var(--border2);border-radius:2px;padding:12px;">
+        <div style="color:var(--amber);font-family:'IBM Plex Mono',monospace;font-size:.8rem;font-weight:600;margin-bottom:6px;">-d / --detach</div>
+        <div style="font-size:.75rem;color:var(--muted)">Ejecutar en segundo plano (modo demonio). Sin esto, el terminal queda bloqueado.</div>
+      </div>
+      <div style="background:#020810;border:1px solid var(--border2);border-radius:2px;padding:12px;">
+        <div style="color:var(--cyan);font-family:'IBM Plex Mono',monospace;font-size:.8rem;font-weight:600;margin-bottom:6px;">-p host:container</div>
+        <div style="font-size:.75rem;color:var(--muted)">Mapear puerto. <code>-p 8080:80</code> → puerto 8080 del host al 80 del contenedor.</div>
+      </div>
+      <div style="background:#020810;border:1px solid var(--border2);border-radius:2px;padding:12px;">
+        <div style="color:var(--lime);font-family:'IBM Plex Mono',monospace;font-size:.8rem;font-weight:600;margin-bottom:6px;">--name</div>
+        <div style="font-size:.75rem;color:var(--muted)">Asignar nombre al contenedor. Sin él, Docker genera un nombre aleatorio.</div>
+      </div>
+      <div style="background:#020810;border:1px solid var(--border2);border-radius:2px;padding:12px;">
+        <div style="color:var(--rust);font-family:'IBM Plex Mono',monospace;font-size:.8rem;font-weight:600;margin-bottom:6px;">-v src:dst</div>
+        <div style="font-size:.75rem;color:var(--muted)">Montar volumen o bind mount. <code>-v $(pwd):/app</code> monta el directorio actual.</div>
+      </div>
+      <div style="background:#020810;border:1px solid var(--border2);border-radius:2px;padding:12px;">
+        <div style="color:var(--cyan);font-family:'IBM Plex Mono',monospace;font-size:.8rem;font-weight:600;margin-bottom:6px;">-e CLAVE=valor</div>
+        <div style="font-size:.75rem;color:var(--muted)">Pasar variables de entorno. Ideal para passwords, tokens y configuraciones.</div>
+      </div>
+      <div style="background:#020810;border:1px solid var(--border2);border-radius:2px;padding:12px;">
+        <div style="color:var(--amber);font-family:'IBM Plex Mono',monospace;font-size:.8rem;font-weight:600;margin-bottom:6px;">--rm</div>
+        <div style="font-size:.75rem;color:var(--muted)">Eliminar el contenedor automáticamente al detenerse. Útil para pruebas.</div>
+      </div>
+      <div style="background:#020810;border:1px solid var(--border2);border-radius:2px;padding:12px;">
+        <div style="color:var(--lime);font-family:'IBM Plex Mono',monospace;font-size:.8rem;font-weight:600;margin-bottom:6px;">--restart</div>
+        <div style="font-size:.75rem;color:var(--muted)"><code>always</code> / <code>unless-stopped</code> / <code>on-failure</code>. Política de reinicio automático.</div>
+      </div>
+      <div style="background:#020810;border:1px solid var(--border2);border-radius:2px;padding:12px;">
+        <div style="color:var(--rust);font-family:'IBM Plex Mono',monospace;font-size:.8rem;font-weight:600;margin-bottom:6px;">--network</div>
+        <div style="font-size:.75rem;color:var(--muted)">Conectar a red específica. <code>--network mi-red</code> para comunicación entre contenedores.</div>
+      </div>
+    </div>
+    <pre class="snippet sn-c" style="margin-top:14px;">
+<span class="cm"># Ejemplo completo con múltiples flags</span>
+<span class="cmd">docker run</span> <span class="flg">-d</span> \
+  <span class="flg">--name</span>    <span class="arg">mi-api</span> \
+  <span class="flg">-p</span>        <span class="arg">8000:8000</span> \
+  <span class="flg">-e</span>        <span class="arg">DATABASE_URL=postgresql://...</span> \
+  <span class="flg">-v</span>        <span class="arg">$(pwd)/data:/app/data</span> \
+  <span class="flg">--restart</span> <span class="arg">unless-stopped</span> \
+  <span class="flg">--network</span> <span class="arg">backend-net</span> \
+  <span class="str">mi-imagen:latest</span></pre>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     04 · DOCKERFILE
+══════════════════════════════════ -->
+<section class="sec">
+  <div class="sec-head band-amber fade d1">
+    <div class="sec-num-band">04</div>
+    <div class="sec-title-band">Dockerfile — Construir tus propias imágenes</div>
+  </div>
+
+  <!-- Instrucciones -->
+  <div class="grid-2 fade d1">
+    <div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--muted);margin-bottom:10px;text-transform:uppercase;">INSTRUCCIONES PRINCIPALES</div>
+      <table class="tbl">
+        <thead><tr><th>Instrucción</th><th>Propósito</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge bv-c">FROM</span></td><td>Imagen base de partida</td></tr>
+          <tr><td><span class="badge bv-r">RUN</span></td><td>Ejecutar comando durante el build</td></tr>
+          <tr><td><span class="badge bv-l">COPY</span></td><td>Copiar archivos del host a la imagen</td></tr>
+          <tr><td><span class="badge bv-a">ADD</span></td><td>Como COPY pero soporta URLs y .tar</td></tr>
+          <tr><td><span class="badge bv-c">WORKDIR</span></td><td>Directorio de trabajo por defecto</td></tr>
+          <tr><td><span class="badge bv-r">ENV</span></td><td>Variables de entorno en la imagen</td></tr>
+          <tr><td><span class="badge bv-l">ARG</span></td><td>Variable solo disponible en el build</td></tr>
+          <tr><td><span class="badge bv-a">EXPOSE</span></td><td>Documentar puerto que usa la app</td></tr>
+          <tr><td><span class="badge bv-c">CMD</span></td><td>Comando por defecto al ejecutar</td></tr>
+          <tr><td><span class="badge bv-r">ENTRYPOINT</span></td><td>Ejecutable fijo del contenedor</td></tr>
+          <tr><td><span class="badge bv-l">VOLUME</span></td><td>Declarar punto de montaje</td></tr>
+          <tr><td><span class="badge bv-a">USER</span></td><td>Usuario que ejecuta los procesos</td></tr>
+          <tr><td><span class="badge bv-s">LABEL</span></td><td>Metadatos (autor, versión, etc)</td></tr>
+          <tr><td><span class="badge bv-c">HEALTHCHECK</span></td><td>Verificar si el contenedor está sano</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--muted);margin-bottom:10px;text-transform:uppercase;">DOCKERFILE — APP PYTHON (FASTAPI)</div>
+      <div class="dockerfile">
+        <div class="df-bar">
+          <div class="df-dot df-d1"></div>
+          <div class="df-dot df-d2"></div>
+          <div class="df-dot df-d3"></div>
+          <span>Dockerfile</span>
+        </div>
+        <div class="df-body">
+<span class="dc"># ── Imagen base ligera</span>
+<span class="dk">FROM</span> <span class="da">python:3.12-slim</span>
+
+<span class="dc"># ── Metadatos</span>
+<span class="dk">LABEL</span> <span class="da">maintainer=</span><span class="ds">"Vincent Bahena"</span>
+<span class="dk">LABEL</span> <span class="da">version=</span><span class="ds">"1.0"</span>
+
+<span class="dc"># ── Variables de entorno</span>
+<span class="dk">ENV</span> <span class="da">PYTHONDONTWRITEBYTECODE=1</span>
+<span class="dk">ENV</span> <span class="da">PYTHONUNBUFFERED=1</span>
+
+<span class="dc"># ── Directorio de trabajo</span>
+<span class="dk">WORKDIR</span> <span class="dp">/app</span>
+
+<span class="dc"># ── Instalar dependencias (capa separada)</span>
+<span class="dk">COPY</span> <span class="dp">requirements.txt .</span>
+<span class="dk">RUN</span> <span class="dr">pip install --no-cache-dir -r requirements.txt</span>
+
+<span class="dc"># ── Copiar código fuente</span>
+<span class="dk">COPY</span> <span class="dp">. .</span>
+
+<span class="dc"># ── Usuario no-root (buena práctica)</span>
+<span class="dk">RUN</span> <span class="dr">adduser --disabled-password appuser</span>
+<span class="dk">USER</span> <span class="da">appuser</span>
+
+<span class="dc"># ── Puerto que expone la app</span>
+<span class="dk">EXPOSE</span> <span class="da">8000</span>
+
+<span class="dc"># ── Healthcheck</span>
+<span class="dk">HEALTHCHECK</span> <span class="da">--interval=30s CMD curl -f http://localhost:8000/health || exit 1</span>
+
+<span class="dc"># ── Comando de inicio</span>
+<span class="dk">CMD</span> <span class="ds">["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Build y multistage -->
+  <div class="grid-2" style="margin-top:14px;">
+    <div class="card c-amber fade d2">
+      <div class="card-stripe"></div>
+      <div class="card-title">🔨 Construir y publicar</div>
+      <pre class="snippet sn-a">
+<span class="cm"># Construir imagen</span>
+<span class="cmd">docker build</span> <span class="flg">-t</span> <span class="arg">miapp:1.0</span> <span class="str">.</span>
+
+<span class="cm"># Ver las capas creadas</span>
+<span class="cmd">docker history</span> miapp:1.0
+
+<span class="cm"># Etiquetar para Docker Hub</span>
+<span class="cmd">docker tag</span> miapp:1.0 <span class="arg">usuario/miapp:1.0</span>
+<span class="cmd">docker tag</span> miapp:1.0 <span class="arg">usuario/miapp:latest</span>
+
+<span class="cm"># Login y push</span>
+<span class="cmd">docker login</span>
+<span class="cmd">docker push</span> <span class="arg">usuario/miapp:1.0</span>
+
+<span class="cm"># Build con variables (ARG)</span>
+<span class="cmd">docker build</span> <span class="flg">--build-arg</span> <span class="arg">NODE_ENV=production</span> <span class="str">-t</span> app .</pre>
+    </div>
+
+    <div class="card c-lime fade d3">
+      <div class="card-stripe"></div>
+      <div class="card-title">🏗️ Multi-stage build</div>
+      <div class="card-body" style="margin-bottom:8px;">Reduce el tamaño final de la imagen usando una etapa solo para compilar y otra solo para ejecutar.</div>
+      <div class="dockerfile" style="margin-top:0;">
+        <div class="df-bar" style="border-color:var(--lime-dim);color:var(--lime);">
+          <div class="df-dot" style="background:var(--lime);"></div>
+          <span>Dockerfile (multi-stage · Node.js)</span>
+        </div>
+        <div class="df-body" style="font-size:.68rem">
+<span class="dc"># ── Etapa 1: Build</span>
+<span class="dk">FROM</span> <span class="da">node:20-alpine</span> <span class="dk">AS</span> <span class="da">builder</span>
+<span class="dk">WORKDIR</span> <span class="dp">/app</span>
+<span class="dk">COPY</span> <span class="dp">package*.json ./</span>
+<span class="dk">RUN</span> <span class="dr">npm ci</span>
+<span class="dk">COPY</span> <span class="dp">. .</span>
+<span class="dk">RUN</span> <span class="dr">npm run build</span>
+
+<span class="dc"># ── Etapa 2: Solo producción</span>
+<span class="dk">FROM</span> <span class="da">node:20-alpine</span> <span class="dk">AS</span> <span class="da">production</span>
+<span class="dk">WORKDIR</span> <span class="dp">/app</span>
+<span class="dk">COPY</span> <span class="flg">--from=builder</span> <span class="dp">/app/dist ./dist</span>
+<span class="dk">COPY</span> <span class="flg">--from=builder</span> <span class="dp">/app/node_modules ./node_modules</span>
+<span class="dk">CMD</span> <span class="ds">["node", "dist/index.js"]</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wide fade d4" style="margin-top:14px;">
+    <div class="wide-head"><span class="wide-icon">🚫</span><div><div class="wide-title">.dockerignore — No copies lo innecesario</div></div></div>
+    <pre class="snippet sn-c" style="margin-top:0">
+<span class="cm"># Contenido de .dockerignore</span>
+<span class="str">.git/</span>
+<span class="str">.gitignore</span>
+<span class="str">node_modules/</span>
+<span class="str">__pycache__/</span>
+<span class="str">*.pyc</span>
+<span class="str">.env</span>           <span class="cm"># ← NUNCA en la imagen</span>
+<span class="str">.venv/</span>
+<span class="str">README.md</span>
+<span class="str">*.test.*</span>
+<span class="str">Dockerfile</span>
+<span class="str">.dockerignore</span></pre>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     05 · DOCKER COMPOSE
+══════════════════════════════════ -->
+<section class="sec">
+  <div class="sec-head band-steel fade d1">
+    <div class="sec-num-band">05</div>
+    <div class="sec-title-band">Docker Compose — Multi-contenedor</div>
+  </div>
+
+  <div class="grid-2 fade d1">
+    <div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--muted);margin-bottom:12px;text-transform:uppercase;">COMANDOS COMPOSE</div>
+      <table class="tbl">
+        <thead><tr><th>Comando</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td><code style="color:var(--cyan)">docker compose up</code></td><td>Crear e iniciar todos los servicios</td></tr>
+          <tr><td><code style="color:var(--cyan)">docker compose up -d</code></td><td>En segundo plano (detached)</td></tr>
+          <tr><td><code style="color:var(--cyan)">docker compose down</code></td><td>Detener y eliminar contenedores</td></tr>
+          <tr><td><code style="color:var(--cyan)">docker compose down -v</code></td><td>También elimina volúmenes</td></tr>
+          <tr><td><code style="color:var(--cyan)">docker compose ps</code></td><td>Estado de los servicios</td></tr>
+          <tr><td><code style="color:var(--cyan)">docker compose logs</code></td><td>Ver logs de todos los servicios</td></tr>
+          <tr><td><code style="color:var(--cyan)">docker compose logs -f api</code></td><td>Follow logs de un servicio</td></tr>
+          <tr><td><code style="color:var(--cyan)">docker compose build</code></td><td>Reconstruir imágenes</td></tr>
+          <tr><td><code style="color:var(--cyan)">docker compose exec api bash</code></td><td>Terminal en servicio activo</td></tr>
+          <tr><td><code style="color:var(--cyan)">docker compose restart api</code></td><td>Reiniciar un servicio</td></tr>
+          <tr><td><code style="color:var(--cyan)">docker compose pull</code></td><td>Actualizar imágenes</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--muted);margin-bottom:12px;text-transform:uppercase;">COMPOSE FILE — API + DB + CACHE</div>
+      <div class="yaml-file">
+        <div class="yf-bar">
+          <div class="df-dot df-d3"></div>
+          <span>docker-compose.yml</span>
+        </div>
+        <div class="yf-body">
+<span class="yc"># Versión de schema Compose</span>
+<span class="yk">name</span>: <span class="yv">mi-proyecto</span>
+
+<span class="yk">services</span>:
+
+  <span class="yc">  # ── API en Python/FastAPI</span>
+  <span class="yi">  api</span>:
+    <span class="yk">    build</span>: <span class="yv">.</span>
+    <span class="yk">    container_name</span>: <span class="yv">mi-api</span>
+    <span class="yk">    ports</span>:
+      <span class="yp">      - "8000:8000"</span>
+    <span class="yk">    environment</span>:
+      <span class="yp">      - DATABASE_URL=postgresql://user:pass@db:5432/midb</span>
+      <span class="yp">      - REDIS_URL=redis://cache:6379</span>
+    <span class="yk">    env_file</span>:
+      <span class="yp">      - .env</span>           <span class="yc"># cargar desde archivo</span>
+    <span class="yk">    volumes</span>:
+      <span class="yp">      - ./src:/app/src</span>  <span class="yc"># hot reload en dev</span>
+    <span class="yk">    depends_on</span>:
+      <span class="yi">      db</span>:
+        <span class="yk">        condition</span>: <span class="yv">service_healthy</span>
+    <span class="yk">    networks</span>:
+      <span class="yp">      - backend</span>
+
+  <span class="yc">  # ── PostgreSQL</span>
+  <span class="yi">  db</span>:
+    <span class="yk">    image</span>: <span class="yv">postgres:16-alpine</span>
+    <span class="yk">    environment</span>:
+      <span class="yp">      POSTGRES_USER</span>: <span class="yv">user</span>
+      <span class="yp">      POSTGRES_PASSWORD</span>: <span class="yv">pass</span>
+      <span class="yp">      POSTGRES_DB</span>: <span class="yv">midb</span>
+    <span class="yk">    volumes</span>:
+      <span class="yp">      - pgdata:/var/lib/postgresql/data</span>
+    <span class="yk">    healthcheck</span>:
+      <span class="yk">      test</span>: <span class="yv">["CMD", "pg_isready", "-U", "user"]</span>
+      <span class="yk">      interval</span>: <span class="yn">10s</span>
+      <span class="yk">      retries</span>: <span class="yn">5</span>
+    <span class="yk">    networks</span>:
+      <span class="yp">      - backend</span>
+
+  <span class="yc">  # ── Redis cache</span>
+  <span class="yi">  cache</span>:
+    <span class="yk">    image</span>: <span class="yv">redis:7-alpine</span>
+    <span class="yk">    networks</span>:
+      <span class="yp">      - backend</span>
+
+<span class="yk">volumes</span>:
+  <span class="yi">  pgdata</span>:
+
+<span class="yk">networks</span>:
+  <span class="yi">  backend</span>:
+    <span class="yk">    driver</span>: <span class="yv">bridge</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip tip-a fade d2" style="margin-top:14px;">
+    <span class="tip-icon">💡</span>
+    <span>Usa <strong>override files</strong>: <code>docker-compose.override.yml</code> para desarrollo (bind mounts, hot reload, puertos extra) y <code>docker-compose.prod.yml</code> para producción con <code>restart: always</code> y sin mounts de código fuente. Actívalos con <code>docker compose -f docker-compose.yml -f docker-compose.prod.yml up</code>.</span>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     06 · LIMPIEZA Y MANTENIMIENTO
+══════════════════════════════════ -->
+<section class="sec">
+  <div class="sec-head band-red fade d1">
+    <div class="sec-num-band">06</div>
+    <div class="sec-title-band">Limpieza — Liberar espacio en disco</div>
+  </div>
+
+  <div class="grid-2 fade d1">
+    <div class="card c-cyan">
+      <div class="card-stripe"></div>
+      <div class="card-title">🧹 Limpieza de contenedores</div>
+      <pre class="snippet sn-c">
+<span class="cm"># Eliminar contenedores detenidos</span>
+<span class="cmd">docker container prune</span>
+
+<span class="cm"># Eliminar un contenedor específico</span>
+<span class="cmd">docker rm</span> <span class="arg">nombre-o-id</span>
+
+<span class="cm"># Forzar eliminación (activo)</span>
+<span class="cmd">docker rm</span> <span class="flg">-f</span> <span class="arg">nombre</span>
+
+<span class="cm"># Eliminar todos los detenidos</span>
+<span class="cmd">docker rm</span> $(<span class="cmd">docker ps</span> <span class="flg">-aq</span>)</pre>
+    </div>
+
+    <div class="card c-rust">
+      <div class="card-stripe"></div>
+      <div class="card-title">🗑️ Limpieza de imágenes</div>
+      <pre class="snippet sn-r">
+<span class="cm"># Imágenes sin nombre (dangling)</span>
+<span class="cmd">docker image prune</span>
+
+<span class="cm"># Imágenes no usadas por ningún contenedor</span>
+<span class="cmd">docker image prune</span> <span class="flg">-a</span>
+
+<span class="cm"># Eliminar imagen específica</span>
+<span class="cmd">docker rmi</span> <span class="arg">imagen:tag</span>
+
+<span class="cm"># Ver espacio usado</span>
+<span class="cmd">docker system df</span></pre>
+    </div>
+
+    <div class="card c-amber">
+      <div class="card-stripe"></div>
+      <div class="card-title">💾 Limpieza de volúmenes y redes</div>
+      <pre class="snippet sn-a">
+<span class="cm"># Volúmenes sin usar</span>
+<span class="cmd">docker volume prune</span>
+
+<span class="cm"># Redes no usadas</span>
+<span class="cmd">docker network prune</span>
+
+<span class="cm"># Ver todos los volúmenes</span>
+<span class="cmd">docker volume ls</span></pre>
+    </div>
+
+    <div class="card c-lime">
+      <div class="card-stripe"></div>
+      <div class="card-title">⚡ Limpieza total del sistema</div>
+      <pre class="snippet sn-l">
+<span class="cm"># ¡LIMPIEZA TOTAL! (cuidado en prod)</span>
+<span class="cmd">docker system prune</span>
+
+<span class="cm"># + volúmenes (DESTRUCTIVO)</span>
+<span class="cmd">docker system prune</span> <span class="flg">-a --volumes</span>
+
+<span class="cm"># Ver uso de espacio detallado</span>
+<span class="cmd">docker system df</span> <span class="flg">-v</span></pre>
+      <div class="tip tip-r" style="font-size:.73rem;margin-top:8px;">
+        <span class="tip-icon">⚠</span>
+        <span><code>prune -a --volumes</code> elimina TODO: imágenes, contenedores, volúmenes no activos. Úsalo solo en desarrollo.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     07 · BUENAS PRÁCTICAS
+══════════════════════════════════ -->
+<section class="sec">
+  <div class="sec-head band-cyan fade d1">
+    <div class="sec-num-band">07</div>
+    <div class="sec-title-band">Buenas prácticas de producción</div>
+  </div>
+
+  <div class="grid-2 fade d1">
+    <div class="wide" style="background:var(--hull);border-color:var(--border);">
+      <div class="wide-head"><span class="wide-icon">✅</span><div><div class="wide-title">Checklist de seguridad</div></div></div>
+      <div class="checklist">
+        <div class="check-item"><div class="check-box ck-on">✓</div><span>Usar imágenes base oficiales y minimalistas (<code>alpine</code>, <code>slim</code>)</span></div>
+        <div class="check-item"><div class="check-box ck-on">✓</div><span>Nunca correr como <code>root</code> — crear un usuario no privilegiado con <code>USER</code></span></div>
+        <div class="check-item"><div class="check-box ck-on">✓</div><span>Variables sensibles en <code>.env</code> o secretos del orquestador, nunca en la imagen</span></div>
+        <div class="check-item"><div class="check-box ck-on">✓</div><span>Usar <code>COPY</code> en lugar de <code>ADD</code> salvo que necesites descomprimir</span></div>
+        <div class="check-item"><div class="check-box ck-on">✓</div><span>Fijar versiones de imágenes: <code>postgres:16.2</code> no <code>postgres:latest</code></span></div>
+        <div class="check-item"><div class="check-box ck-on">✓</div><span>Incluir <code>HEALTHCHECK</code> para que el orquestador detecte problemas</span></div>
+        <div class="check-item"><div class="check-box ck-warn">!</div><span>Revisar periódicamente vulnerabilidades con <code>docker scout cves imagen</code></span></div>
+        <div class="check-item"><div class="check-box ck-off">✗</div><span>NUNCA hacer <code>docker run</code> con <code>--privileged</code> en producción</span></div>
+        <div class="check-item"><div class="check-box ck-off">✗</div><span>NUNCA montar el socket Docker (<code>/var/run/docker.sock</code>) en contenedores no confiables</span></div>
+      </div>
+    </div>
+
+    <div class="wide" style="background:var(--hull);border-color:var(--border);">
+      <div class="wide-head"><span class="wide-icon">⚡</span><div><div class="wide-title">Optimización de imágenes</div></div></div>
+      <div class="checklist">
+        <div class="check-item"><div class="check-box ck-on">✓</div><span>Ordenar instrucciones de menos a más cambiantes para aprovechar el caché de capas</span></div>
+        <div class="check-item"><div class="check-box ck-on">✓</div><span>Combinar <code>RUN</code> relacionados con <code>&&</code> para reducir capas</span></div>
+        <div class="check-item"><div class="check-box ck-on">✓</div><span>Usar multi-stage builds para apps compiladas (Go, Java, TypeScript, React)</span></div>
+        <div class="check-item"><div class="check-box ck-on">✓</div><span>Agregar <code>--no-cache-dir</code> en <code>pip install</code> y <code>--no-cache</code> en <code>apk add</code></span></div>
+        <div class="check-item"><div class="check-box ck-on">✓</div><span>Mantener un <code>.dockerignore</code> actualizado: excluir <code>.git</code>, <code>node_modules</code>, <code>*.pyc</code></span></div>
+      </div>
+      <div style="margin-top:14px;background:#020810;border:1px solid var(--border2);border-radius:2px;padding:12px;">
+        <div style="font-size:.72rem;color:var(--muted);letter-spacing:1px;margin-bottom:8px;font-family:'IBM Plex Mono',monospace;">ORDEN ÓPTIMO DE CAPAS EN DOCKERFILE</div>
+        <div class="flow">
+          <div class="flow-step" style="border-color:var(--cyan-dim);color:var(--cyan);font-size:.68rem;">FROM</div>
+          <div class="flow-arr">→</div>
+          <div class="flow-step" style="border-color:var(--border2);font-size:.68rem;">ENV/ARG</div>
+          <div class="flow-arr">→</div>
+          <div class="flow-step" style="border-color:var(--border2);font-size:.68rem;">dependencias</div>
+          <div class="flow-arr">→</div>
+          <div class="flow-step" style="border-color:var(--border2);font-size:.68rem;">código app</div>
+          <div class="flow-arr">→</div>
+          <div class="flow-step" style="border-color:var(--lime-dim);color:var(--lime);font-size:.68rem;">CMD</div>
+        </div>
+        <div style="font-size:.72rem;color:var(--muted);margin-top:8px;">El código cambia frecuente → al final. Las dependencias cambian poco → antes del código. Así Docker reutiliza el caché de capas y los builds son rápidos.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     ¿Y DESPUÉS? — ROADMAP
+══════════════════════════════════ -->
+<section class="sec fade d1">
+  <div class="sec-head band-lime">
+    <div class="sec-num-band">🗺</div>
+    <div class="sec-title-band">¿Y después? — Tu próxima ruta</div>
+  </div>
+  <div class="roadmap-grid">
+    <div class="rm-node">
+      <div class="rm-level lvl-a">SIGUIENTE</div>
+      <span class="rm-icon">🔍</span>
+      <div class="rm-label">Docker Scout</div>
+      <div class="rm-sub">Escaneo de vulnerabilidades CVE</div>
+    </div>
+    <div class="rm-node">
+      <div class="rm-level lvl-a">SIGUIENTE</div>
+      <span class="rm-icon">📋</span>
+      <div class="rm-label">Registry privado</div>
+      <div class="rm-sub">GitHub GHCR · AWS ECR · Nexus</div>
+    </div>
+    <div class="rm-node">
+      <div class="rm-level lvl-b">INTERMEDIO</div>
+      <span class="rm-icon">⚓</span>
+      <div class="rm-label">Kubernetes</div>
+      <div class="rm-sub">Orquestación a escala · k8s · k3s</div>
+    </div>
+    <div class="rm-node">
+      <div class="rm-level lvl-b">INTERMEDIO</div>
+      <span class="rm-icon">🔄</span>
+      <div class="rm-label">CI/CD Pipelines</div>
+      <div class="rm-sub">GitHub Actions · GitLab CI</div>
+    </div>
+    <div class="rm-node">
+      <div class="rm-level lvl-b">INTERMEDIO</div>
+      <span class="rm-icon">🌐</span>
+      <div class="rm-label">Traefik / Nginx</div>
+      <div class="rm-sub">Reverse proxy · SSL automático</div>
+    </div>
+    <div class="rm-node">
+      <div class="rm-level lvl-c">AVANZADO</div>
+      <span class="rm-icon">☁️</span>
+      <div class="rm-label">Cloud Deploy</div>
+      <div class="rm-sub">Railway · Fly.io · AWS ECS</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer" style="margin-top:48px;">
+  <p>// docker.com &nbsp;·&nbsp; docs.docker.com &nbsp;·&nbsp; hub.docker.com &nbsp;·&nbsp; containerd.io</p>
+  <p style="margin-top:6px;font-size:9px;">Tutorial Docker Básico · Vincent Bahena · SESESP · 2026</p>
+</footer>
+
+</div><!-- /page -->
+</body>
+</html>
